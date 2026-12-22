@@ -41,10 +41,8 @@ A push to `main` is the deployment: GitHub picks up the profile, the health file
 ## Usage in other repositories
 
 Copy the three callers below into the repository's `.github/workflows/`; none needs a secret.
-A private repository can call them only while this repository's Actions access allows the organization; once it is public, nothing is needed.
 
 `labels.yml` names the label sets the repository uses in `sets`: `common` everywhere, plus `release` where it publishes an artifact, `platform-mobile` for a client SDK, `platform-desktop` for the CLI, `area` and `device-tests` for the monorepo.
-It stays disabled until this repository is public, since the manifests are read from here.
 
 ```yaml
 name: Sync labels
@@ -77,7 +75,7 @@ A new repository starts with the `common` set from the default labels in the org
 ```yaml
 name: Contributions
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
   issue_comment:
     types: [created]

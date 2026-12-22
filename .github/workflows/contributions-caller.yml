@@ -1,7 +1,7 @@
 name: Contributions (this repo)
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
   issue_comment:
     types: [created]

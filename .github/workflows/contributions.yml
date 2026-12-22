@@ -11,7 +11,7 @@ permissions:
 jobs:
   pull-request-title:
     name: Conventional commit title
-    if: github.event_name == 'pull_request_target'
+    if: github.event.pull_request
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -31,32 +31,14 @@ jobs:
 
   pull-request-linked-issue:
     name: Linked issue
-    if: github.event_name == 'pull_request_target'
+    # Only somebody with write access can open a pull request from a branch of the repository itself.
+    if: github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
-    outputs:
-      issue: ${{ steps.link.outputs.issue }}
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        id: link
         with:
           script: |
             const pullRequest = context.payload.pull_request;
-            if (pullRequest.user.type === 'Bot') {
-              core.info('The author is a bot, which is exempt.');
-              return;
-            }
-            if (context.payload.repository.private) {
-              core.info('The repository is private, so the gate for outside contributors does not apply.');
-              return;
-            }
-            const { data: collaborator } = await github.rest.repos.getCollaboratorPermissionLevel({
-              ...context.repo,
-              username: pullRequest.user.login,
-            });
-            if (collaborator.permission === 'admin' || collaborator.permission === 'write') {
-              core.info(`${pullRequest.user.login} has write access and is exempt.`);
-              return;
-            }
             const match = /\b(?:closes|fixes|resolves)\s+#(\d+)\b/i.exec(pullRequest.body ?? '');
             if (!match) {
               core.setFailed(
@@ -65,62 +47,19 @@ jobs:
               );
               return;
             }
-            core.setOutput('issue', match[1]);
 
-  pull-request-author:
-    name: Author is assigned
-    if: github.event_name == 'pull_request_target' && needs.pull-request-linked-issue.outputs.issue != ''
-    needs: pull-request-linked-issue
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          LINKED_ISSUE: ${{ needs.pull-request-linked-issue.outputs.issue }}
-          CONTRIBUTING_URL: https://github.com/hotcodepush-team/.github/blob/main/CONTRIBUTING.md
-        with:
-          script: |
-            const pullRequest = context.payload.pull_request;
-            if (pullRequest.state !== 'open') {
-              return;
-            }
             const author = pullRequest.user.login;
-            const issueNumber = Number(process.env.LINKED_ISSUE);
-
-            const hasWriteAccess = async () => {
-              try {
-                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
-                  ...context.repo,
-                  username: author,
-                });
-                return data.permission === 'admin' || data.permission === 'write';
-              } catch {
-                return false;
-              }
-            };
-
-            if (pullRequest.user.type === 'Bot' || (await hasWriteAccess())) {
-              core.info(`${author} is exempt from the assignment gate.`);
-              return;
-            }
-
+            const issueNumber = Number(match[1]);
             const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: issueNumber });
             if (issue.assignees.some(assignee => assignee.login === author)) {
               return;
             }
-
-            await github.rest.issues.createComment({
-              ...context.repo,
-              issue_number: pullRequest.number,
-              body:
-                `Thanks for the pull request, @${author}. We ask before we code: #${issueNumber} is not assigned to you, ` +
-                `so this pull request is closed for now.\n\n` +
-                `Comment on #${issueNumber} and a maintainer assigns it. On issues labeled \`help wanted\` or ` +
-                `\`good first issue\`, comment \`assign me\` and you are assigned right away. ` +
-                `Reopen this pull request once you are, and this check passes.\n\n` +
-                `[Contributing](${process.env.CONTRIBUTING_URL})`,
-            });
-            await github.rest.pulls.update({ ...context.repo, pull_number: pullRequest.number, state: 'closed' });
-            core.setFailed(`@${author} is not assigned to #${issueNumber}.`);
+            core.setFailed(
+              `@${author} is not assigned to #${issueNumber}. Comment on the issue and a maintainer assigns it. ` +
+              `On issues labeled "help wanted" or "good first issue", comment "assign me" and you are assigned right away. ` +
+              `Then edit the pull request description or push a commit, and this check runs again. ` +
+              `See https://github.com/hotcodepush-team/.github/blob/main/CONTRIBUTING.md`,
+            );
 
   issue-comment:
     name: Issue comment
