@@ -1,6 +1,8 @@
-- name: autorelease/pending
+- name: 'autorelease: pending'
   color: 'ededed'
   description: Release pending; managed by release-please
-- name: autorelease/tagged
+  aliases: ['autorelease/pending']
+- name: 'autorelease: tagged'
   color: 'ededed'
   description: Release tagged; managed by release-please
+  aliases: ['autorelease/tagged']

@@ -114,8 +114,8 @@ jobs:
               body:
                 `Thanks for the pull request, @${author}. We ask before we code: #${issueNumber} is not assigned to you, ` +
                 `so this pull request is closed for now.\n\n` +
-                `Comment on #${issueNumber} and a maintainer assigns it. On issues labeled \`help-wanted\` or ` +
-                `\`good-first-issue\`, comment \`assign me\` and you are assigned right away. ` +
+                `Comment on #${issueNumber} and a maintainer assigns it. On issues labeled \`help wanted\` or ` +
+                `\`good first issue\`, comment \`assign me\` and you are assigned right away. ` +
                 `Reopen this pull request once you are, and this check passes.\n\n` +
                 `[Contributing](${process.env.CONTRIBUTING_URL})`,
             });
@@ -147,10 +147,10 @@ jobs:
             });
 
             const labels = issue.labels.map(label => label.name);
-            if (!labels.includes('help-wanted') && !labels.includes('good-first-issue')) {
+            if (!labels.includes('help wanted') && !labels.includes('good first issue')) {
               await createComment(
                 `Thanks, @${claimant}. On this issue a maintainer decides who implements it, and assigns them. ` +
-                `Issues labeled \`help-wanted\` or \`good-first-issue\` are the ones you can claim yourself.`,
+                `Issues labeled \`help wanted\` or \`good first issue\` are the ones you can claim yourself.`,
               );
               return;
             }

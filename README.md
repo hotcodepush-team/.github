@@ -70,7 +70,7 @@ jobs:
       prune: ${{ inputs.prune == true }}
 ```
 
-Run the prune once after a repository is created, to drop GitHub's defaults: `gh workflow run labels.yml -R hotcodepush-team/<repo> -f prune=true`.
+A new repository starts with the `common` set from the default labels in the organization's settings.
 
 `contributions.yml` and `stale.yml` take no inputs:
 

@@ -5,7 +5,7 @@ There is one rule.
 
 ## Ask before you code
 
-Comment on the issue and wait for a maintainer to assign it to you; on issues labeled `help-wanted` or `good-first-issue`, comment `assign me` and you are assigned right away.
+Comment on the issue and wait for a maintainer to assign it to you; on issues labeled `help wanted` or `good first issue`, comment `assign me` and you are assigned right away.
 Pull requests from anyone not assigned to the issue are closed automatically, and an assignment is released after 14 days without activity.
 
 No issue yet? Open one first, through one of the [issue forms](https://github.com/hotcodepush-team/.github/tree/main/.github/ISSUE_TEMPLATE).

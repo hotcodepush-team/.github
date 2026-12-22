@@ -33,7 +33,7 @@ That is the rule that keeps a prune safe.
 
 ```yaml
 - name: type/perf
-  color: '0e8a16'
+  color: 'c5def5'
   description: Performance improvement
   aliases: ['performance']
 ```
@@ -47,7 +47,8 @@ It removes the label from every issue that carries it and cannot be undone, so i
 gh workflow run labels.yml -R hotcodepush-team/<repo> -f prune=true
 ```
 
-Run it once per repository, right after creation, to drop GitHub's defaults — and again only after a label was removed from a manifest.
+Run it only after a label was removed from a manifest.
+A new repository starts with the `common` set from the default labels in the organization's settings, so a change to `common` goes there by hand too.
 
 ## Changing a form or the pull request template
 
