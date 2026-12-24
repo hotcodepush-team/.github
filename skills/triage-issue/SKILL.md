@@ -25,6 +25,7 @@ description: Applies the organization's label rules to an open issue — exactly
 - **At most one `state/*`**, naming the one thing that stops the issue.
   `needs-reply` and `needs-reproduction` disappear when the author answers, and 14 days without an answer closes the issue — both automated.
   `blocked` links the blocker in a comment.
+  `scheduled` waits for the issue's "Target date", and the daily workflow removes it on that day.
   `duplicate`, `invalid` and `wontfix` are set on closing with "not planned" as the close reason; `duplicate` links the original.
 - **`platform/*` and `area/*`** only when the issue is specific to some of them; no label means all.
 - **`breaking-change`** marks an issue whose resolution requires a major release.
