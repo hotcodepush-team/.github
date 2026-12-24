@@ -16,6 +16,7 @@ Nothing here is a product. Every file is either read by GitHub at a fixed path o
 | `.github/PULL_REQUEST_TEMPLATE.md` | the pull request template | every org repository, always; it is never overridden |
 | `labels/*.yml` | the label sets | every repository's `labels.yml` workflow |
 | `.github/workflows/contributions.yml`, `labels.yml`, `stale.yml` | reusable workflows | every repository's caller of the same name |
+| `.github/workflows/scheduled-issues.yml` | the reusable workflow that comments on an issue when its target date has come | the caller of the same name in a repository with dated issues |
 | `skills/*/SKILL.md` | the developer skills | every repository's `.claude/skills/`, via the skills CLI |
 | `.github/workflows/*-caller.yml`, `labels-local.yml` | this repository's own callers and its own label sync | this repository only |
 

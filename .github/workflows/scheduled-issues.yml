@@ -1,0 +1,39 @@
+name: Scheduled issues
+
+on:
+  workflow_call:
+
+permissions:
+  issues: write
+
+jobs:
+  notify-due:
+    name: Notify about due issues
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment on the issues whose target date has come
+        run: |
+          today=$(date --utc +%F)
+          numbers=$(gh issue list --label state/scheduled --limit 100 --json number --jq '.[].number')
+          for number in $numbers; do
+            target_date=$(gh api "repos/$GH_REPO/issues/$number/issue-field-values" \
+              --header "X-GitHub-Api-Version: 2026-03-10" \
+              --jq '.[] | select(.issue_field_name == "Target date") | .value')
+            if [[ -z "$target_date" ]]; then
+              echo "::warning::Issue #$number has the label state/scheduled but no target date."
+              continue
+            fi
+            if [[ "$target_date" > "$today" ]]; then
+              continue
+            fi
+            mentions=$(gh issue view "$number" --json assignees --jq '[.assignees[].login | "@" + .] | join(" ")')
+            if [[ -z "$mentions" ]]; then
+              mentions=$(gh api "repos/$GH_REPO/collaborators?permission=admin&per_page=100" \
+                --jq '[.[].login | "@" + .] | join(" ")')
+            fi
+            gh issue comment "$number" --body "$mentions This issue is due. Its target date is $target_date."
+            gh issue edit "$number" --remove-label state/scheduled
+          done
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}

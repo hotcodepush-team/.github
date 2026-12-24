@@ -36,6 +36,7 @@ A push to `main` is the deployment: GitHub picks up the profile, the health file
 | `labels-local.yml`                             | weekly, on a manifest push, manual | syncs this repository's labels from the local manifests |
 | `contributions.yml`                            | called                             | the pull request checks, `assign me`, the daily sweep   |
 | `stale.yml`                                    | called                             | 21 idle days to `stale`, seven more to close            |
+| `scheduled-issues.yml`                         | called                             | comments on an issue when its target date has come      |
 | `contributions-caller.yml`, `stale-caller.yml` | events, schedule                   | this repository's own callers of the two                |
 
 ## Usage in other repositories
@@ -103,6 +104,23 @@ permissions:
 jobs:
   stale:
     uses: hotcodepush-team/.github/.github/workflows/stale.yml@main
+```
+
+`scheduled-issues.yml` is only for a repository with dated issues.
+Such an issue has the label `state/scheduled` and a value in the issue field "Target date".
+On that day the workflow mentions the assignees, or the people with the admin role when there are none, and removes the label.
+
+```yaml
+name: Scheduled issues
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  scheduled-issues:
+    uses: hotcodepush-team/.github/.github/workflows/scheduled-issues.yml@main
 ```
 
 The developer skills land in a repository's `.claude/skills/` and are pinned in its `skills-lock.json`; commit both:
