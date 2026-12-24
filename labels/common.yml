@@ -56,6 +56,9 @@
 - name: state/blocked
   color: 'd876e3'
   description: Blocked by an upstream issue or external dependency
+- name: state/scheduled
+  color: 'd876e3'
+  description: Waiting for its target date
 - name: state/duplicate
   color: '6e7781'
   description: Already tracked in another issue

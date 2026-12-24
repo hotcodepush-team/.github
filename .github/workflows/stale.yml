@@ -18,8 +18,8 @@ jobs:
           days-before-close: 7
           stale-issue-label: stale
           stale-pr-label: stale
-          exempt-issue-labels: evergreen
-          exempt-pr-labels: evergreen
+          exempt-issue-labels: evergreen,state/scheduled
+          exempt-pr-labels: evergreen,state/scheduled
           exempt-all-milestones: true
           stale-issue-message: >
             Nothing has happened here for 21 days, so this is labeled `stale` and closes in 7 more.
